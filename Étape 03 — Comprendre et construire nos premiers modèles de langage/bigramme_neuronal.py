@@ -17,8 +17,8 @@ def decoder(itos, encodé) :
 @torch.no_grad()        # Inférence : pas de backward, donc on n'enregistre pas le graphe des gradients (économie mémoire/temps)
 def generator(texte, long) :
     for _ in range(long) :
-        id = stoi[texte[-1:]]
-        p = torch.softmax(W[id], dim=-1)
+        id_tok = stoi[texte[-1:]]
+        p = torch.softmax(W[id_tok], dim=-1)
         texte += itos[torch.multinomial(p, num_samples=1).item()]  # torch.multinomial(p, num_samples=1) c'est en gros le random.choices mais pour pytorch 
                                                                    # Et .item() c'est pour récupéré la valeur comme mon .data de autograd
     return texte
@@ -85,7 +85,7 @@ for step in range(1000):
 
 with torch.no_grad():
     probabilites = torch.softmax(W[e], dim=-1)
-    Loss = -torch.log(probabilites[torch.arange(len(c)), c]).mean()  # .arange c'est 
+    Loss = -torch.log(probabilites[torch.arange(len(c)), c]).mean()  # torch.arange(len(c)) c'est pour faire un tenseur qui contient du liste de 0 à len(c) 
 print(f"Loss finale : {Loss :.4f}")
 print(torch.softmax(W, dim=-1))
 
@@ -109,6 +109,8 @@ Loss finale : 0.3846
 tensor([[0.0022, 0.6656, 0.3322],
         [0.9967, 0.0015, 0.0018],
         [0.8114, 0.0471, 0.1415]], grad_fn=<SoftmaxBackward0>)
+
+On remarque les 0.0022, 0.0015 et 0.0018 et non 0. C'est logique car on ne pourra jamais atteindre 0 à cause de softmax
 """
 
 txt = generator(texte, 5)
