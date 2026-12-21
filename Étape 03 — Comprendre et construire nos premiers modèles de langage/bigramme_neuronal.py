@@ -15,16 +15,16 @@ def decoder(itos, encodé) :
     return L
 
 @torch.no_grad()        # Inférence : pas de backward, donc on n'enregistre pas le graphe des gradients (économie mémoire/temps)
-def generator(texte, long) :
+def generator(debut, long) :
     for _ in range(long) :
-        id_tok = stoi[texte[-1:]]
+        id_tok = stoi[debut[-1:]]
         p = torch.softmax(W[id_tok], dim=-1)
-        texte += itos[torch.multinomial(p, num_samples=1).item()]  # torch.multinomial(p, num_samples=1) c'est en gros le random.choices mais pour pytorch 
+        debut += itos[torch.multinomial(p, num_samples=1).item()]  # torch.multinomial(p, num_samples=1) c'est en gros le random.choices mais pour pytorch 
                                                                    # Et .item() c'est pour récupéré la valeur comme mon .data de autograd
-    return texte
+    return debut
 
 
-texte = "ababac"
+texte = """le petit chat dort sur le tapis rouge pendant que la pluie tombe sur la maison. le matin, le chat se leve et mange son pain. la souris regarde le chat depuis la porte de la cuisine. elle a faim mais le chat est trop grand. alors la souris attend que le chat parte dans le jardin. dans le jardin, le chat chasse les oiseaux et dort sous un arbre. pendant ce temps, la souris entre dans la cuisine et mange le pain du chat. le soir, le chat rentre a la maison et ne trouve plus son pain. le chat regarde la souris et la souris regarde le chat."""
 L = []
 stoi = {}
 itos = {}
@@ -63,7 +63,7 @@ print(probabilites.shape)"""
 print(torch.softmax(W, dim=-1))
 
 lr = 0.5
-for step in range(1000):
+for step in range(10000):
     logits = W[e]   # La liste de logits en fonction de la lettre du texte
     probabilites = torch.softmax(logits, dim=-1)  # Softmax divise l'exponentiel du logit, par la somme des exponentiel des logits de la liste
                                               # dim = 0 c'est les colonnes, 1 c'est les lignes et -1 c'est le dernier axe (utile quand y'a plusieurs dimensions ici dim=1 aurait suffit) 
@@ -113,5 +113,5 @@ tensor([[0.0022, 0.6656, 0.3322],
 On remarque les 0.0022, 0.0015 et 0.0018 et non 0. C'est logique car on ne pourra jamais atteindre 0 à cause de softmax
 """
 
-txt = generator(texte, 5)
+txt = generator('le', 200)
 print(txt)
