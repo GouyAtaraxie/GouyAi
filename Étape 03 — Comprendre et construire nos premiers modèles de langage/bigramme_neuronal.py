@@ -66,7 +66,7 @@ for step in range(1000):
                                                             # Ensuite on fait ln de toutes les valeurs du tenseur obtenu
     Loss = -log_proba.mean()
     if step%100 == 0 :
-        print(f"Loss à l'étape {_} : {Loss :.4f}")
+        print(f"Loss à l'étape {step} : {Loss :.4f}")
 
     Loss.backward()
     with torch.no_grad():
@@ -74,6 +74,9 @@ for step in range(1000):
 
     W.grad = None
 
+with torch.no_grad():
+    probabilites = torch.softmax(W[e], dim=-1)
+    Loss = -torch.log(probabilites[torch.arange(len(c)), c]).mean()
 print(f"Loss finale : {Loss :.4f}")
 print(torch.softmax(W, dim=-1))
 
