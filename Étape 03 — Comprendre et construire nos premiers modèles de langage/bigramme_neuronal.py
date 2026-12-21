@@ -54,7 +54,7 @@ print(probabilites.shape)"""
 print(torch.softmax(W, dim=-1))
 
 lr = 0.5
-for _ in range(1000):
+for step in range(1000):
     logits = W[e]   # La liste de logits en fonction de la lettre du texte
     probabilites = torch.softmax(logits, dim=-1)  # Softmax divise l'exponentiel du logit, par la somme des exponentiel des logits de la liste
                                               # dim = 0 c'est les colonnes, 1 c'est les lignes et -1 c'est le dernier axe (utile quand y'a plusieurs dimensions ici dim=1 aurait suffit) 
@@ -65,7 +65,7 @@ for _ in range(1000):
     log_proba = torch.log(probabilites[ligne, colonne])     # probabilites[ligne, colonne], renvois proba...[0][1], proba...[1][0] etc jusqu'à proba...[4][2]
                                                             # Ensuite on fait ln de toutes les valeurs du tenseur obtenu
     Loss = -log_proba.mean()
-    if _%100 == 0 :
+    if step%100 == 0 :
         print(f"Loss à l'étape {_} : {Loss :.4f}")
 
     Loss.backward()
